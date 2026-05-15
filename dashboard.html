@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindTrace — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --cream: #f5f0e8;
+  --bark: #2c1f14;
+  --moss: #4a6741;
+  --sage: #7a9e74;
+  --clay: #c4785a;
+  --warm-white: #faf7f2;
+  --muted: #8a7d70;
+  --border: rgba(44,31,20,0.10);
+  --normal: #4a6741;
+  --normal-bg: rgba(74,103,65,0.10);
+  --mild: #b07d2e;
+  --mild-bg: rgba(176,125,46,0.12);
+  --severe: #a83232;
+  --severe-bg: rgba(168,50,50,0.10);
+  --shadow: 0 4px 20px rgba(44,31,20,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--bark);
+  min-height: 100vh;
+}
+
+/* ─── Alert Banner ────────────────── */
+#alert-banner {
+  display: none;
+  position: sticky; top: 0; z-index: 100;
+  background: linear-gradient(135deg, #7a1e1e, #a83232);
+  color: white;
+  padding: 14px 24px;
+  text-align: center;
+  font-size: 0.9rem;
+  animation: slideDown 0.4s ease;
+}
+#alert-banner .alert-inner { max-width: 860px; margin: 0 auto; }
+#alert-banner h3 { font-size: 1rem; margin-bottom: 4px; }
+#alert-banner .helplines { margin-top: 8px; font-size: 0.82rem; opacity: 0.9; }
+#alert-banner .helplines a { color: #ffd0d0; }
+@keyframes slideDown { from{transform:translateY(-100%)} to{transform:translateY(0)} }
+
+/* ─── Navigation ─────────────────── */
+nav {
+  background: var(--bark);
+  padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  color: var(--cream);
+  font-size: 1.25rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo span { color: var(--sage); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.nav-user {
+  font-size: 0.82rem; color: rgba(245,240,232,0.6);
+}
+.nav-user strong { color: var(--cream); }
+.btn-link {
+  background: none; border: none;
+  color: rgba(245,240,232,0.5);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem; cursor: pointer;
+  padding: 4px 8px; border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+}
+.btn-link:hover { color: var(--cream); background: rgba(255,255,255,0.08); }
+
+/* ─── Layout ─────────────────────── */
+.container { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+
+.page-header {
+  margin-bottom: 28px;
+}
+.page-header h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  margin-bottom: 4px;
+}
+.page-header p { color: var(--muted); font-size: 0.9rem; }
+
+/* ─── Cards ──────────────────────── */
+.card {
+  background: var(--warm-white);
+  border-radius: 18px;
+  border: 1.5px solid var(--border);
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.grid-main { margin-bottom: 20px; }
+
+/* ─── Stats row ──────────────────── */
+.stats-row {
+  display: flex; gap: 16px;
+  margin-bottom: 20px;
+}
+.stat-chip {
+  flex: 1;
+  background: var(--warm-white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.stat-chip .stat-val {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-chip .stat-lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ─── New Entry Form ──────────────── */
+.card h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+.date-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px;
+}
+.date-row label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); white-space: nowrap; }
+input[type=date] {
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.88rem;
+  color: var(--bark);
+  outline: none;
+}
+input[type=date]:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(122,158,116,0.15); }
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  color: var(--bark);
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 14px;
+}
+textarea:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(122,158,116,0.15); }
+
+.char-count { font-size: 0.75rem; color: var(--muted); text-align: right; margin-top: -10px; margin-bottom: 14px; }
+
+.btn-row { display: flex; justify-content: flex-end; gap: 10px; }
+.btn-primary {
+  padding: 11px 24px;
+  background: var(--bark);
+  color: var(--cream);
+  border: none; border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 500;
+  cursor: pointer; transition: background 0.2s, transform 0.1s;
+}
+.btn-primary:hover { background: #3d2d1e; }
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-outline {
+  padding: 11px 20px;
+  background: transparent;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; color: var(--muted);
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-outline:hover { border-color: var(--bark); color: var(--bark); }
+
+/* ─── Analysis result ────────────── */
+#analysis-result {
+  display: none;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  animation: fadeIn 0.3s ease;
+}
+#analysis-result.normal { background: var(--normal-bg); color: var(--normal); border: 1px solid rgba(74,103,65,0.2); }
+#analysis-result.mild   { background: var(--mild-bg);   color: var(--mild);   border: 1px solid rgba(176,125,46,0.2); }
+#analysis-result.severe { background: var(--severe-bg); color: var(--severe); border: 1px solid rgba(168,50,50,0.2); }
+
+/* ─── Chart ──────────────────────── */
+.chart-wrap { position: relative; height: 260px; }
+
+/* ─── Entries list ───────────────── */
+.entries-list { display: flex; flex-direction: column; gap: 12px; }
+.entry-item {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: white;
+  border: 1.5px solid var(--border);
+  transition: box-shadow 0.2s;
+  position: relative;
+}
+.entry-item:hover { box-shadow: 0 4px 16px rgba(44,31,20,0.08); }
+.entry-item.normal { border-left: 3px solid var(--normal); }
+.entry-item.mild   { border-left: 3px solid var(--mild); }
+.entry-item.severe { border-left: 3px solid var(--severe); }
+
+.entry-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+.entry-date { font-size: 0.78rem; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
+.entry-badge {
+  font-size: 0.72rem; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px; letter-spacing: 0.04em;
+}
+.badge-normal { background: var(--normal-bg); color: var(--normal); }
+.badge-mild   { background: var(--mild-bg);   color: var(--mild); }
+.badge-severe { background: var(--severe-bg); color: var(--severe); }
+
+.entry-text {
+  font-size: 0.88rem;
+  color: #4a3f35;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.entry-actions {
+  display: flex; gap: 8px;
+  margin-top: 10px; justify-content: flex-end;
+}
+.btn-icon {
+  background: none; border: none;
+  font-size: 0.78rem; color: var(--muted);
+  cursor: pointer; padding: 4px 8px;
+  border-radius: 6px; transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-icon:hover { background: rgba(44,31,20,0.06); color: var(--bark); }
+.btn-icon.danger:hover { background: rgba(168,50,50,0.08); color: var(--severe); }
+
+/* ─── Empty state ────────────────── */
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--muted);
+}
+.empty-state .emoji { font-size: 2.5rem; margin-bottom: 12px; }
+.empty-state p { font-size: 0.9rem; }
+
+/* ─── Modal ──────────────────────── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(44,31,20,0.4);
+  align-items: center; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--warm-white);
+  border-radius: 20px;
+  padding: 36px;
+  max-width: 500px; width: 90%;
+  box-shadow: 0 24px 60px rgba(44,31,20,0.2);
+  animation: scaleIn 0.25s ease;
+}
+.modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 8px; }
+.modal p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+.modal textarea { min-height: 140px; margin-bottom: 16px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ─── Danger zone ────────────────── */
+.danger-zone {
+  margin-top: 8px;
+  padding: 16px 18px;
+  border: 1.5px dashed rgba(168,50,50,0.25);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+}
+.danger-zone p { font-size: 0.83rem; color: var(--muted); }
+.btn-danger {
+  padding: 8px 16px;
+  background: transparent;
+  border: 1.5px solid rgba(168,50,50,0.3);
+  border-radius: 8px;
+  color: var(--severe);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem; cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.btn-danger:hover { background: var(--severe-bg); }
+
+/* ─── Disclaimer ──────────────────── */
+.disclaimer {
+  padding: 14px 18px;
+  background: rgba(122,158,116,0.08);
+  border-radius: 10px;
+  font-size: 0.78rem;
+  color: var(--muted); line-height: 1.5;
+  margin-top: 8px;
+}
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+
+@media (max-width: 640px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .stats-row { flex-wrap: wrap; }
+  .stat-chip { min-width: calc(50% - 8px); }
+  nav { padding: 0 16px; }
+  .container { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Alert Banner -->
+<div id="alert-banner">
+  <div class="alert-inner">
+    <h3>⚠️ Signs of Distress Detected</h3>
+    <p>You've had <strong id="alert-count">3</strong> or more severe distress entries in the past 7 days. You don't have to face this alone.</p>
+    <p><em>"You've shown signs of distress. Consider reaching out to a professional."</em></p>
+    <div class="helplines">
+      🆘 <strong>India Crisis Helplines:</strong>
+      iCall: <a href="tel:9152987821">9152987821</a> &nbsp;|&nbsp;
+      AASRA: <a href="tel:9820466627">9820466627</a> &nbsp;|&nbsp;
+      Vandrevala Foundation: <a href="tel:18602662345">1860-2662-345</a> (24/7) &nbsp;|&nbsp;
+      iCall SMS: <a href="sms:9152987821">Text HELLO to 741741</a>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">🌿 <span>Mind</span>Trace</div>
+  <div class="nav-right">
+    <span class="nav-user">Hello, <strong>{{ username }}</strong></span>
+    <a href="/logout"><button class="btn-link">Sign Out</button></a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h2>Your Wellness Dashboard</h2>
+    <p id="today-date"></p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-val" id="stat-total">—</div>
+      <div class="stat-lbl">Total Entries</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val" style="color:var(--normal)" id="stat-normal">—</div>
+      <div class="stat-lbl">Normal Days</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val" style="color:var(--mild)" id="stat-mild">—</div>
+      <div class="stat-lbl">Mild Distress</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-val" style="color:var(--severe)" id="stat-severe">—</div>
+      <div class="stat-lbl">Severe Distress</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="grid-main card">
+    <h3>Mood Trend</h3>
+    <div class="chart-wrap">
+      <canvas id="moodChart"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- New Entry -->
+    <div class="card">
+      <h3 id="form-title">New Journal Entry</h3>
+      <div class="date-row">
+        <label>Date</label>
+        <input type="date" id="entry-date">
+      </div>
+      <textarea id="entry-text" placeholder="How are you feeling today? Write freely — this is your private space…" maxlength="5000"></textarea>
+      <div class="char-count"><span id="char-num">0</span>/5000</div>
+      <div id="analysis-result"></div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn-outline" onclick="clearForm()">Clear</button>
+        <button class="btn-primary" id="save-btn" onclick="saveEntry()">Save Entry</button>
+      </div>
+    </div>
+
+    <!-- Settings / Privacy -->
+    <div class="card">
+      <h3>Privacy & Data</h3>
+      <div class="disclaimer">
+        🔒 <strong>Your privacy matters.</strong> All journal entries are stored only in server memory for this session. No data is written to a persistent database, and nothing is shared with third parties.
+      </div>
+      <div class="disclaimer" style="margin-top:12px; background: rgba(196,120,90,0.07);">
+        ⚕ <strong>Medical Disclaimer:</strong> MindTrace is not a medical device or clinical tool. It is intended for personal reflection only. Always consult a qualified mental health professional for diagnosis or treatment.
+      </div>
+      <div class="danger-zone" style="margin-top:16px">
+        <p>Remove all your journal entries permanently</p>
+        <button class="btn-danger" onclick="confirmDeleteAll()">Delete All Entries</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Entries -->
+  <div class="card">
+    <h3>Journal History</h3>
+    <div id="entries-list" class="entries-list" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>Edit Entry</h3>
+    <p>Update your journal entry. It will be re-analysed automatically.</p>
+    <div class="date-row" style="margin-bottom:12px">
+      <label>Date</label>
+      <input type="date" id="edit-date">
+    </div>
+    <textarea id="edit-text" maxlength="5000"></textarea>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────
+let entries = [];
+let editingId = null;
+let moodChart = null;
+
+// ─── Init ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('entry-date').value = today;
+
+  document.getElementById('entry-text').addEventListener('input', function() {
+    document.getElementById('char-num').textContent = this.value.length;
+  });
+
+  await loadEntries();
+  checkAlert();
+  initChart();
+});
+
+// ─── API helpers ────────────────────────────────────────────────────
+async function api(url, method='GET', body=null) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  return res.json();
+}
+
+// ─── Load & render ──────────────────────────────────────────────────
+async function loadEntries() {
+  entries = await api('/api/entries');
+  updateStats();
+  renderEntries();
+  updateChart();
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent  = entries.length;
+  document.getElementById('stat-normal').textContent = entries.filter(e=>e.label==='Normal').length;
+  document.getElementById('stat-mild').textContent   = entries.filter(e=>e.label==='Mild Distress').length;
+  document.getElementById('stat-severe').textContent = entries.filter(e=>e.label==='Severe Distress').length;
+}
+
+function labelClass(label) {
+  if (label === 'Normal') return 'normal';
+  if (label === 'Mild Distress') return 'mild';
+  return 'severe';
+}
+function badgeClass(label) {
+  return 'badge-' + labelClass(label);
+}
+
+function renderEntries() {
+  const el = document.getElementById('entries-list');
+  if (!entries.length) {
+    el.innerHTML = `<div class="empty-state"><div class="emoji">📓</div><p>No entries yet. Write your first journal entry above!</p></div>`;
+    return;
+  }
+  const sorted = [...entries].sort((a,b) => b.date.localeCompare(a.date));
+  el.innerHTML = sorted.map(e => `
+    <div class="entry-item ${labelClass(e.label)}">
+      <div class="entry-header">
+        <span class="entry-date">${formatDate(e.date)}</span>
+        <span class="entry-badge ${badgeClass(e.label)}">${e.label}</span>
+      </div>
+      <div class="entry-text">${escHtml(e.text)}</div>
+      <div class="entry-actions">
+        <button class="btn-icon" onclick="openEdit('${e.id}')">✏️ Edit</button>
+        <button class="btn-icon danger" onclick="deleteEntry('${e.id}')">🗑 Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function formatDate(d) {
+  return new Date(d + 'T12:00:00').toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+}
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Chart ──────────────────────────────────────────────────────────
+function initChart() {
+  const ctx = document.getElementById('moodChart').getContext('2d');
+  moodChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: [], datasets: [{
+      label: 'Mood Level',
+      data: [],
+      borderColor: '#7a9e74',
+      backgroundColor: 'rgba(122,158,116,0.08)',
+      borderWidth: 2.5,
+      tension: 0.4,
+      fill: true,
+      pointRadius: 7,
+      pointHoverRadius: 9,
+      pointBackgroundColor: [],
+      pointBorderColor: 'white',
+      pointBorderWidth: 2,
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const labels = ['','Normal','Mild Distress','Severe Distress'];
+              return ' ' + (labels[ctx.raw] || ctx.raw);
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          min: 0.5, max: 3.5,
+          ticks: {
+            stepSize: 1,
+            callback: v => ({ 1:'Normal', 2:'Mild', 3:'Severe' }[v] || ''),
+            font: { family:'DM Sans', size:11 }
+          },
+          grid: { color: 'rgba(44,31,20,0.06)' },
+          border: { dash:[4,4] }
+        },
+        x: {
+          ticks: { font: { family:'DM Sans', size:11 }, maxRotation: 30 },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+  updateChart();
+}
+
+function updateChart() {
+  if (!moodChart) return;
+  const sorted = [...entries].sort((a,b) => a.date.localeCompare(b.date));
+  const colorMap = { 'Normal':'#4a6741', 'Mild Distress':'#b07d2e', 'Severe Distress':'#a83232' };
+
+  moodChart.data.labels = sorted.map(e => formatDate(e.date));
+  moodChart.data.datasets[0].data = sorted.map(e => e.score);
+  moodChart.data.datasets[0].pointBackgroundColor = sorted.map(e => colorMap[e.label] || '#7a9e74');
+  moodChart.update();
+}
+
+// ─── Save entry ─────────────────────────────────────────────────────
+async function saveEntry() {
+  const text = document.getElementById('entry-text').value.trim();
+  const date = document.getElementById('entry-date').value;
+  if (!text) { alert('Please write something first.'); return; }
+
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = 'Analysing…';
+
+  const entry = await api('/api/entries', 'POST', { text, date });
+  if (entry.error) { alert(entry.error); }
+  else {
+    showAnalysisResult(entry.label);
+    entries.push(entry);
+    updateStats(); renderEntries(); updateChart(); checkAlert();
+    document.getElementById('entry-text').value = '';
+    document.getElementById('char-num').textContent = '0';
+  }
+  btn.disabled = false; btn.textContent = 'Save Entry';
+}
+
+function showAnalysisResult(label) {
+  const el = document.getElementById('analysis-result');
+  const cls = labelClass(label);
+  const icons = { normal:'🟢', mild:'🟡', severe:'🔴' };
+  el.className = cls;
+  el.textContent = icons[cls] + ' Analysis: ' + label;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 5000);
+}
+
+function clearForm() {
+  document.getElementById('entry-text').value = '';
+  document.getElementById('char-num').textContent = '0';
+  document.getElementById('analysis-result').style.display = 'none';
+}
+
+// ─── Edit ────────────────────────────────────────────────────────────
+function openEdit(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  document.getElementById('edit-text').value = e.text;
+  document.getElementById('edit-date').value = e.date;
+  document.getElementById('edit-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  editingId = null;
+}
+async function saveEdit() {
+  const text = document.getElementById('edit-text').value.trim();
+  const date = document.getElementById('edit-date').value;
+  if (!text || !editingId) return;
+  const updated = await api('/api/entries/' + editingId, 'PUT', { text, date });
+  if (updated.error) { alert(updated.error); return; }
+  const idx = entries.findIndex(x => x.id === editingId);
+  if (idx > -1) entries[idx] = updated;
+  updateStats(); renderEntries(); updateChart(); checkAlert();
+  closeModal();
+}
+
+// ─── Delete ───────────────────────────────────────────────────────────
+async function deleteEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  await api('/api/entries/' + id, 'DELETE');
+  entries = entries.filter(e => e.id !== id);
+  updateStats(); renderEntries(); updateChart(); checkAlert();
+}
+
+async function confirmDeleteAll() {
+  if (!confirm('This will permanently delete ALL your journal entries. Are you sure?')) return;
+  await api('/api/entries/all', 'DELETE');
+  entries = [];
+  updateStats(); renderEntries(); updateChart();
+  document.getElementById('alert-banner').style.display = 'none';
+}
+
+// ─── Alert ────────────────────────────────────────────────────────────
+async function checkAlert() {
+  const data = await api('/api/alert');
+  const banner = document.getElementById('alert-banner');
+  if (data.alert) {
+    document.getElementById('alert-count').textContent = data.count;
+    banner.style.display = 'block';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('edit-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
